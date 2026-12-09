@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RmdForge — Construtor de READMEs</title>
+<style>
+  :root{
+    --bg:#14101d; --panel:#1e1830; --panel2:#261f3d; --line:#3a2f5e;
+    --text:#f2eefc; --muted:#a99fd0; --accent:#ff5c8a; --accent2:#7c5cff;
+    --green:#3ddc97; --danger:#ff5470;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height:100vh; padding:14px;
+  }
+  header{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    max-width:1240px; margin:0 auto 14px;
+  }
+  .logo{
+    width:48px; height:48px; border-radius:10px; flex:none;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:15px; letter-spacing:-.5px; color:#fff;
+    border:2px solid var(--line);
+  }
+  header h1{font-size:26px; letter-spacing:.5px;}
+  header h1 span{color:var(--accent);}
+  header p{color:var(--muted); font-size:13px; width:100%; margin-top:-6px;}
+  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;}
+  button{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:9px; padding:8px 13px; font-size:13px; cursor:pointer;
+    font-family:inherit; transition:filter .12s, transform .05s;
+  }
+  button:hover{filter:brightness(1.25);}
+  button:active{transform:scale(.97);}
+  button.primary{background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; font-weight:700;}
+  button.ghost{background:transparent;}
+  button.active{background:var(--accent2); border-color:var(--accent2);}
+  button:disabled{opacity:.4; cursor:default;}
+  button.danger{border-color:var(--danger); color:#ffb3c0;}
+  main{
+    max-width:1240px; margin:0 auto;
+    display:grid; grid-template-columns:360px 1fr; gap:14px; align-items:start;
+  }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;}
+  .card h2{font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px;}
+  .card h3{font-size:13px; margin:14px 0 8px; color:var(--text);}
+  .card h3:first-of-type{margin-top:0;}
+  .field{margin-bottom:10px;}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px;}
+  input[type="text"], input[type="url"], textarea, select{
+    width:100%; background:var(--panel2); color:var(--text);
+    border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; font-family:inherit; font-size:13px;
+  }
+  textarea{resize:vertical; min-height:64px;}
+  input[type="color"]{
+    width:44px; height:36px; border:1px solid var(--line); border-radius:8px;
+    background:var(--panel2); padding:2px; cursor:pointer;
+  }
+  .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .check{display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; padding:3px 0;}
+  .check input{accent-color:var(--accent); width:16px; height:16px;}
+  .techs{display:grid; grid-template-columns:1fr 1fr; gap:2px 10px;}
+  .techs .check{font-size:12px;}
+  .dot{display:inline-block; width:10px; height:10px; border-radius:3px; flex:none;}
+  .proj{
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:10px; margin-bottom:8px;
+  }
+  .proj .row{margin-top:6px;}
+  .proj input{margin-bottom:6px;}
+  .hint{font-size:12px; color:var(--muted); line-height:1.6; margin-top:8px;}
+  .status{font-size:12px; color:var(--muted);}
+  .status.ok{color:var(--green);}
+  .status.err{color:var(--danger);}
+  /* Painel direito */
+  .tabs{display:flex; gap:8px; margin-bottom:12px;}
+  .tabs button{flex:1; padding:10px;}
+  .preview{
+    background:#fff; color:#1f2328; border-radius:10px; padding:22px 26px;
+    min-height:420px; font-size:14px; line-height:1.6; overflow-wrap:anywhere;
+  }
+  .preview:empty::before{content:"Sua prévia aparece aqui…"; color:#8b949e;}
+  .preview h1{font-size:26px; border-bottom:1px solid #d0d7de; padding-bottom:8px; margin-bottom:10px;}
+  .preview h2{font-size:20px; border-bottom:1px solid #d0d7de; padding-bottom:6px; margin:18px 0 10px;}
+  .preview blockquote{border-left:4px solid #d0d7de; color:#656d76; padding-left:12px; margin:10px 0;}
+  .preview img{max-width:100%; vertical-align:middle;}
+  .preview .badges img{margin:0 3px 4px 0;}
+  .preview ul{padding-left:22px;}
+  .preview hr{border:none; border-top:1px solid #d0d7de; margin:18px 0;}
+  .preview .center{text-align:center; color:#656d76; font-size:13px;}
+  .preview .stat-ph{
+    display:none; align-items:center; justify-content:center; gap:8px;
+    background:#f6f8fa; border:1px dashed #d0d7de; border-radius:8px;
+    color:#656d76; font-size:13px; padding:22px; margin:6px 0;
+  }
+  .preview .proj-card{
+    background:#f6f8fa; border:1px solid #d0d7de; border-radius:8px;
+    padding:10px 12px; margin:8px 0;
+  }
+  .preview .proj-card a{color:#0969da; font-weight:600; text-decoration:none;}
+  .preview .proj-card p{color:#656d76; font-size:13px; margin-top:2px;}
+  #mdOut{
+    width:100%; min-height:420px; background:#0d1117; color:#e6edf3;
+    border:1px solid var(--line); border-radius:10px; padding:14px;
+    font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size:12.5px; line-height:1.6; resize:vertical; white-space:pre;
+  }
+  .hidden{display:none !important;}
+  .repo-picker{
+    max-height:220px; overflow:auto; margin-top:8px;
+    border:1px solid var(--line); border-radius:8px;
+  }
+  .repo-picker .check{display:block; padding:8px 10px; border-bottom:1px solid var(--line);}
+  .repo-picker .check:last-child{border-bottom:none;}
+  .repo-picker .check:hover{background:var(--panel2);}
+  .repo-picker small{display:block; color:var(--muted); font-size:11px;}
+  footer{max-width:1240px; margin:16px auto 0; text-align:center; color:var(--muted); font-size:12px;}
+  footer b{color:var(--accent);}
+  @media (max-width:900px){
+    main{grid-template-columns:1fr;}
+    header h1{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MD</div>
+  <h1>Rmd<span>Forge</span></h1>
+  <div class="actions">
+    <button id="btnExample" class="ghost" title="Preencher com os dados da Allyson">✨ Exemplo: Allyson</button>
+    <button id="btnCopy" title="Copiar o markdown gerado">📋 Copiar markdown</button>
+    <button id="btnDownload" class="primary" title="Baixar o arquivo README.md">⬇️ Baixar README.md</button>
+  </div>
+  <p>Monte o README perfeito com formulário e prévia ao vivo — sem escrever markdown na mão.</p>
+</header>
+
+<main>
+  <!-- Formulário -->
+  <section class="card" id="formCard">
+    <h2>📝 Seu README</h2>
+
+    <h3>👋 Perfil</h3>
+    <div class="field">
+      <label for="fName">Nome</label>
+      <input type="text" id="fName" placeholder="Ex.: Allyson Santos">
+    </div>
+    <div class="field">
+      <label for="fTagline">Frase / tagline</label>
+      <input type="text" id="fTagline" placeholder="Ex.: estudante de programação, criadora de jogos">
+    </div>
+    <div class="field">
+      <label for="fAbout">Sobre mim</label>
+      <textarea id="fAbout" placeholder="Escreva 2 ou 3 linhas sobre você…"></textarea>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="sAbout" checked> Seção Sobre mim</label>
+      <label class="check"><input type="checkbox" id="sSocials" checked> Redes sociais</label>
+    </div>
+
+    <h3>🌐 Redes sociais</h3>
+    <div class="field"><label for="fGithub">GitHub (usuário)</label><input type="text" id="fGithub" placeholder="allyxzs"></div>
+    <div class="field"><label for="fInstagram">Instagram (usuário)</label><input type="text" id="fInstagram" placeholder="allyssntos"></div>
+    <div class="field"><label for="fX">X / Twitter (usuário)</label><input type="text" id="fX" placeholder="Llyzzzzzz"></div>
+    <div class="field"><label for="fLinkedin">LinkedIn (usuário, sem /in/)</label><input type="text" id="fLinkedin" placeholder="allyson-santos-a460b3373"></div>
+    <div class="field"><label for="fTiktok">TikTok (usuário)</label><input type="text" id="fTiktok" placeholder="allydvp"></div>
+    <div class="field"><label for="fDiscord">Discord (usuário)</label><input type="text" id="fDiscord" placeholder="allyxzs"></div>
+
+    <h3>🛠️ Tech Stack</h3>
+    <label class="check"><input type="checkbox" id="sTech" checked> Mostrar seção Tech Stack</label>
+    <div class="techs" id="techList"></div>
+
+    <h3>📊 Estatísticas do GitHub</h3>
+    <label class="check"><input type="checkbox" id="sStats" checked> Card de estatísticas</label>
+    <label class="check"><input type="checkbox" id="sLangs" checked> Card de top linguagens</label>
+    <div class="field">
+      <label for="fTheme">Tema dos cards</label>
+      <select id="fTheme">
+        <option value="radical" selected>radical</option>
+        <option value="dark">dark</option>
+        <option value="tokyonight">tokyonight</option>
+        <option value="dracula">dracula</option>
+        <option value="github_dark">github_dark</option>
+        <option value="transparent">transparent</option>
+      </select>
+    </div>
+    <p class="hint">Os cards usam o seu usuário do GitHub e o serviço github-readme-stats.</p>
+
+    <h3>🚀 Projetos em destaque</h3>
+    <label class="check"><input type="checkbox" id="sProjects" checked> Mostrar seção de projetos</label>
+    <div id="projectList"></div>
+    <div class="row">
+      <button id="btnAddProject">+ Adicionar projeto</button>
+      <button id="btnFetchRepos" class="ghost" title="Buscar repositórios públicos do usuário do GitHub">🔍 Buscar meus repos</button>
+    </div>
+    <div id="repoPicker" class="repo-picker hidden"></div>
+    <p class="status" id="fetchStatus"></p>
+
+    <h3>🎨 Aparência</h3>
+    <div class="field">
+      <label for="fBadgeStyle">Estilo dos badges</label>
+      <select id="fBadgeStyle">
+        <option value="for-the-badge" selected>for-the-badge</option>
+        <option value="flat">flat</option>
+        <option value="flat-square">flat-square</option>
+        <option value="plastic">plastic</option>
+        <option value="social">social</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="fAccent">Cor de destaque</label>
+      <input type="color" id="fAccent" value="#ff5c8a">
+      <label class="check"><input type="checkbox" id="sFooter" checked> Rodapé “Feito com ♥ no RmdForge”</label>
+    </div>
+
+    <h3>💾 Modelo</h3>
+    <div class="row">
+      <input type="text" id="fTemplateName" placeholder="Nome do modelo" style="flex:1; min-width:120px;">
+      <button id="btnSaveTemplate">Salvar modelo</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <select id="fTemplateSelect" style="flex:1; min-width:120px;"><option value="">— carregar modelo —</option></select>
+      <button id="btnDelTemplate" class="danger">Apagar</button>
+    </div>
+    <p class="hint">O desenho atual é salvo automaticamente neste navegador.</p>
+  </section>
+
+  <!-- Prévia / Markdown -->
+  <section class="card">
+    <div class="tabs">
+      <button id="tabPreview" class="active">👀 Prévia</button>
+      <button id="tabMd">📄 Markdown</button>
+    </div>
+    <div id="previewPane" class="preview"></div>
+    <div id="mdPane" class="hidden">
+      <textarea id="mdOut" readonly spellcheck="false"></textarea>
+      <p class="hint">Esse é o markdown gerado — copie ou baixe o arquivo README.md no topo da página.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Feito com <b>♥</b> no RmdForge — seus dados ficam salvos automaticamente neste navegador.</footer>
+<script>
+"use strict";
+/* ============================== Dados ============================== */
+const TECHS = [
+  ["JavaScript", "F7DF1E", "javascript", "black"],
+  ["TypeScript", "3178C6", "typescript", "white"],
+  ["Python", "3776AB", "python", "white"],
+  ["HTML5", "E34F26", "html5", "white"],
+  ["CSS3", "1572B6", "css3", "white"],
+  ["React", "61DAFB", "react", "black"],
+  ["Node.js", "339933", "nodedotjs", "white"],
+  ["Go", "00ADD8", "go", "white"],
+  ["Haskell", "5D4F85", "haskell", "white"],
+  ["Elixir", "4B275F", "elixir", "white"],
+  ["C", "A8B9CC", "c", "black"],
+  ["C++", "00599C", "cplusplus", "white"],
+  ["Java", "ED8B00", "openjdk", "white"],
+  ["Git", "F05032", "git", "white"],
+  ["GitHub", "181717", "github", "white"],
+  ["VS Code", "007ACC", "visualstudiocode", "white"],
+  ["Linux", "FCC624", "linux", "black"],
+  ["Arduino", "00979D", "arduino", "white"],
+  ["Figma", "F24E1E", "figma", "white"],
+  ["Docker", "2496ED", "docker", "white"],
+];
+const SOCIALS = [
+  { key: "github", label: "GitHub", color: "181717", logo: "github", prefix: "", url: (u) => "https://github.com/" + u },
+  { key: "instagram", label: "Instagram", color: "E4405F", logo: "instagram", prefix: "@", url: (u) => "https://www.instagram.com/" + u },
+  { key: "x", label: "X", color: "000000", logo: "x", prefix: "@", url: (u) => "https://x.com/" + u },
+  { key: "linkedin", label: "LinkedIn", color: "0A66C2", logo: "linkedin", prefix: "", url: (u) => "https://www.linkedin.com/in/" + u },
+  { key: "tiktok", label: "TikTok", color: "000000", logo: "tiktok", prefix: "@", url: (u) => "https://www.tiktok.com/@" + u },
+  { key: "discord", label: "Discord", color: "5865F2", logo: "discord", prefix: "", url: null },
+];
+const SAVE_KEY = "rmdforge_v1";
+const TPL_KEY = "rmdforge_templates";
+const $ = (id) => document.getElementById(id);
+
+/* ============================== Estado ============================== */
+let state = {
+  name: "", tagline: "", about: "",
+  socials: { github: "", instagram: "", x: "", linkedin: "", tiktok: "", discord: "" },
+  techs: [],
+  sections: { about: true, socials: true, tech: true, stats: true, langs: true, projects: true, footer: true },
+  statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#ff5c8a",
+  projects: [],
+};
+let saveTimer = null;
+
+/* ============================== Badges ============================== */
+function badgeURL(label, color, logo, logoColor) {
+  const l = encodeURIComponent(label).replace(/%20/g, "_");
+  let url = "https://img.shields.io/badge/" + l + "-" + color +
+    "?style=" + state.badgeStyle;
+  if (logo) url += "&logo=" + logo + "&logoColor=" + (logoColor || "white");
+  return url;
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ============================== Markdown ============================== */
+function generateMarkdown() {
+  const lines = [];
+  if (state.name) lines.push("# 👋 Olá, eu sou " + state.name, "");
+  if (state.tagline) lines.push("> " + state.tagline, "");
+  if (state.sections.about && state.about.trim()) {
+    lines.push("## Sobre mim", "", state.about.trim(), "");
+  }
+  const socialBadges = SOCIALS.filter((s) => state.socials[s.key]);
+  if (state.sections.socials && socialBadges.length) {
+    lines.push("## 🌐 Conecte-se comigo", "");
+    socialBadges.forEach((s) => {
+      const u = state.socials[s.key];
+      const img = "![" + s.label + "](" + badgeURL(s.label, s.color, s.logo) + ")";
+      lines.push(s.url ? "[" + img + "](" + s.url(u) + ")" : img);
+    });
+    lines.push("");
+  }
+  if (state.sections.tech && state.techs.length) {
+    lines.push("## 🛠️ Tech Stack", "");
+    lines.push(state.techs.map((t) => {
+      const tech = TECHS.find((x) => x[0] === t);
+      return "![" + t + "](" + badgeURL(t, tech[1], tech[2], tech[3]) + ")";
+    }).join(" "), "");
+  }
+  const gh = state.socials.github;
+  if (gh && (state.sections.stats || state.sections.langs)) {
+    lines.push("## 📊 Estatísticas", "");
+    if (state.sections.stats) {
+      lines.push("![Estatísticas do GitHub](https://github-readme-stats.vercel.app/api?username=" + gh + "&show_icons=true&theme=" + state.statsTheme + ")");
+    }
+    if (state.sections.langs) {
+      lines.push("![Top linguagens](https://github-readme-stats.vercel.app/api/top-langs/?username=" + gh + "&layout=compact&theme=" + state.statsTheme + ")");
+    }
+    lines.push("");
+  }
+  if (state.sections.projects && state.projects.length) {
+    lines.push("## 🚀 Projetos em destaque", "");
+    state.projects.forEach((p) => {
+      if (!p.name) return;
+      const link = p.url ? "[" + p.name + "](" + p.url + ")" : "**" + p.name + "**";
+      lines.push("- " + link + (p.desc ? " — " + p.desc : ""));
+    });
+    lines.push("");
+  }
+  if (state.sections.footer) {
+    lines.push("---", "", '<p align="center">Feito com ♥ no RmdForge</p>');
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/* ============================== Prévia ============================== */
+function statImg(url, alt) {
+  return '<img class="stat-img" src="' + url + '" alt="' + esc(alt) + '" loading="lazy">' +
+    '<div class="stat-ph">📊 ' + esc(alt) + ' — abra o README no GitHub para ver o card ao vivo</div>';
+}
+function bindStatImages(el) {
+  el.querySelectorAll("img.stat-img").forEach((img) => {
+    const showPh = () => {
+      img.style.display = "none";
+      const ph = img.nextElementSibling;
+      if (ph) ph.style.display = "flex";
+    };
+    img.addEventListener("error", showPh);
+    if (img.complete && img.naturalWidth === 0) showPh();
+  });
+}
+function renderPreview() {
+  const el = $("previewPane");
+  let h = "";
+  if (state.name) h += "<h1>👋 Olá, eu sou " + esc(state.name) + "</h1>";
+  if (state.tagline) h += "<blockquote>" + esc(state.tagline) + "</blockquote>";
+  if (state.sections.about && state.about.trim()) {
+    h += "<h2>Sobre mim</h2><p>" + esc(state.about.trim()).replace(/\n/g, "<br>") + "</p>";
+  }
+  const socialBadges = SOCIALS.filter((s) => state.socials[s.key]);
+  if (state.sections.socials && socialBadges.length) {
+    h += "<h2>🌐 Conecte-se comigo</h2><p class=\"badges\">";
+    socialBadges.forEach((s) => {
+      const u = state.socials[s.key];
+      const img = '<img src="' + badgeURL(s.label, s.color, s.logo) + '" alt="' + s.label + '">';
+      h += s.url ? '<a href="' + s.url(u) + '" target="_blank" rel="noopener">' + img + "</a>" : img;
+    });
+    h += "</p>";
+  }
+  if (state.sections.tech && state.techs.length) {
+    h += "<h2>🛠️ Tech Stack</h2><p class=\"badges\">";
+    state.techs.forEach((t) => {
+      const tech = TECHS.find((x) => x[0] === t);
+      h += '<img src="' + badgeURL(t, tech[1], tech[2], tech[3]) + '" alt="' + esc(t) + '">';
+    });
+    h += "</p>";
+  }
+  const gh = state.socials.github;
+  if (gh && (state.sections.stats || state.sections.langs)) {
+    h += "<h2>📊 Estatísticas</h2>";
+    if (state.sections.stats) {
+      h += statImg("https://github-readme-stats.vercel.app/api?username=" + gh + "&show_icons=true&theme=" + state.statsTheme, "Estatísticas do GitHub de " + gh);
+    }
+    if (state.sections.langs) {
+      h += statImg("https://github-readme-stats.vercel.app/api/top-langs/?username=" + gh + "&layout=compact&theme=" + state.statsTheme, "Top linguagens de " + gh);
+    }
+  }
+  if (state.sections.projects && state.projects.length) {
+    h += "<h2>🚀 Projetos em destaque</h2>";
+    state.projects.forEach((p) => {
+      if (!p.name) return;
+      h += '<div class="proj-card">';
+      h += p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + "</a>" : "<b>" + esc(p.name) + "</b>";
+      if (p.desc) h += "<p>" + esc(p.desc) + "</p>";
+      h += "</div>";
+    });
+  }
+  if (state.sections.footer) h += '<hr><p class="center">Feito com ♥ no RmdForge</p>';
+  el.innerHTML = h || "";
+  bindStatImages(el);
+  $("mdOut").value = generateMarkdown();
+}
+
+/* ============================== Formulário ============================== */
+function renderTechList() {
+  const el = $("techList");
+  el.innerHTML = "";
+  TECHS.forEach(([name, color]) => {
+    const lab = document.createElement("label");
+    lab.className = "check";
+    lab.innerHTML = '<input type="checkbox" value="' + esc(name) + '"' +
+      (state.techs.includes(name) ? " checked" : "") + '> ' +
+      '<span class="dot" style="background:#' + color + '"></span>' + esc(name);
+    lab.querySelector("input").addEventListener("change", (e) => {
+      state.techs = e.target.checked
+        ? [...state.techs, name]
+        : state.techs.filter((t) => t !== name);
+      refresh();
+    });
+    el.appendChild(lab);
+  });
+}
+function renderProjects() {
+  const el = $("projectList");
+  el.innerHTML = "";
+  state.projects.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "proj";
+    d.innerHTML =
+      '<input type="text" placeholder="Nome do projeto" value="' + esc(p.name || "") + '" data-k="name">' +
+      '<input type="text" placeholder="Descrição curta" value="' + esc(p.desc || "") + '" data-k="desc">' +
+      '<input type="url" placeholder="URL (https://github.com/…)" value="' + esc(p.url || "") + '" data-k="url">' +
+      '<div class="row"><button class="danger">🗑️ Remover</button></div>';
+    d.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("input", () => { state.projects[i][inp.dataset.k] = inp.value; refresh(false); });
+    });
+    d.querySelector("button").addEventListener("click", () => {
+      state.projects.splice(i, 1);
+      renderProjects(); refresh();
+    });
+    el.appendChild(d);
+  });
+}
+function bindForm() {
+  const map = [
+    ["fName", "name"], ["fTagline", "tagline"], ["fAbout", "about"],
+    ["fTheme", "statsTheme"], ["fBadgeStyle", "badgeStyle"], ["fAccent", "accent"],
+  ];
+  map.forEach(([id, key]) => {
+    $(id).addEventListener("input", () => { state[key] = $(id).value; refresh(false); });
+  });
+  const socialMap = { fGithub: "github", fInstagram: "instagram", fX: "x", fLinkedin: "linkedin", fTiktok: "tiktok", fDiscord: "discord" };
+  Object.entries(socialMap).forEach(([id, key]) => {
+    $(id).addEventListener("input", () => { state.socials[key] = $(id).value.trim(); refresh(false); });
+  });
+  const secMap = { sAbout: "about", sSocials: "socials", sTech: "tech", sStats: "stats", sLangs: "langs", sProjects: "projects", sFooter: "footer" };
+  Object.entries(secMap).forEach(([id, key]) => {
+    $(id).addEventListener("change", () => { state.sections[key] = $(id).checked; refresh(); });
+  });
+}
+function fillForm() {
+  $("fName").value = state.name;
+  $("fTagline").value = state.tagline;
+  $("fAbout").value = state.about;
+  $("fGithub").value = state.socials.github;
+  $("fInstagram").value = state.socials.instagram;
+  $("fX").value = state.socials.x;
+  $("fLinkedin").value = state.socials.linkedin;
+  $("fTiktok").value = state.socials.tiktok;
+  $("fDiscord").value = state.socials.discord;
+  $("fTheme").value = state.statsTheme;
+  $("fBadgeStyle").value = state.badgeStyle;
+  $("fAccent").value = state.accent;
+  $("sAbout").checked = state.sections.about;
+  $("sSocials").checked = state.sections.socials;
+  $("sTech").checked = state.sections.tech;
+  $("sStats").checked = state.sections.stats;
+  $("sLangs").checked = state.sections.langs;
+  $("sProjects").checked = state.sections.projects;
+  $("sFooter").checked = state.sections.footer;
+}
+function refresh(reRenderLists = true) {
+  renderPreview();
+  if (reRenderLists) { renderTechList(); renderProjects(); }
+  scheduleSave();
+}
+
+/* ============================== Exemplo: Allyson ============================== */
+function loadExample() {
+  state = {
+    name: "Allyson Santos",
+    tagline: "estudante de programação na 42 · criadora de jogos e ferramentas em pt-BR",
+    about: "Recém-formada no ensino médio e estudante da 42. Crio jogos em pixel art (Lia Adventure, Mazora Run), apps para aprender teclado (PianoMagic) e ferramentas para desenhar sprites (PixelForge). Tenho mais de 100 repositórios públicos no GitHub.",
+    socials: { github: "allyxzs", instagram: "allyssntos", x: "Llyzzzzzz", linkedin: "allyson-santos-a460b3373", tiktok: "allydvp", discord: "allyxzs" },
+    techs: ["JavaScript", "TypeScript", "Python", "HTML5", "CSS3", "React", "Node.js", "Go", "Haskell", "Git", "GitHub", "VS Code", "Linux"],
+    sections: { about: true, socials: true, tech: true, stats: true, langs: true, projects: true, footer: true },
+    statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#ff5c8a",
+    projects: [
+      { name: "Lia Adventure: Elarien Chronicles", desc: "Jogo de aventura em pixel art com a Lia, a coruja e os aliados Yume e Tatsuya.", url: "https://github.com/allyxzs/lia-adventure" },
+      { name: "Mazora Run", desc: "Labirinto com 30 fases e 7 biomas — a protagonista Anny em busca dos cristais.", url: "https://github.com/allyxzs/mazora-run" },
+      { name: "PianoMagic", desc: "Aprenda teclado tocando: piano livre, jogo Mrs. Magic e treino de escalas e acordes.", url: "https://github.com/allyxzs/pianomagic" },
+      { name: "PixelForge", desc: "Estúdio de pixel art no navegador: desenhe, anime e exporte sprite sheets.", url: "https://github.com/allyxzs/pixelforge" },
+    ],
+  };
+  fillForm();
+  renderTechList(); renderProjects(); refresh();
+}
+
+/* ============================== Repositórios do GitHub ============================== */
+async function fetchRepos() {
+  const user = state.socials.github.trim();
+  const status = $("fetchStatus");
+  const picker = $("repoPicker");
+  if (!user) { status.textContent = "⚠️ Preencha o usuário do GitHub primeiro."; status.className = "status err"; return; }
+  status.textContent = "🔍 Buscando repositórios de " + user + "…";
+  status.className = "status";
+  try {
+    const res = await fetch("https://api.github.com/users/" + encodeURIComponent(user) + "/repos?per_page=100&sort=updated");
+    if (!res.ok) throw new Error("GitHub respondeu " + res.status);
+    const repos = await res.json();
+    if (!repos.length) { status.textContent = "Nenhum repositório público encontrado."; return; }
+    picker.innerHTML = "";
+    repos.slice(0, 30).forEach((r) => {
+      const lab = document.createElement("label");
+      lab.className = "check";
+      lab.innerHTML = '<input type="checkbox"> <b>' + esc(r.name) + '</b>' +
+        (r.description ? "<small>" + esc(r.description) + "</small>" : "") +
+        "<small>⭐ " + (r.stargazers_count || 0) + " · " + esc(r.language || "") + "</small>";
+      lab.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) {
+          state.projects.push({ name: r.name, desc: r.description || "", url: r.html_url });
+        } else {
+          state.projects = state.projects.filter((p) => p.url !== r.html_url);
+        }
+        renderProjects(); refresh();
+      });
+      picker.appendChild(lab);
+    });
+    picker.classList.remove("hidden");
+    status.textContent = "✅ " + repos.length + " repositórios encontrados — marque os que entram no README.";
+    status.className = "status ok";
+  } catch (err) {
+    status.textContent = "⚠️ Não consegui buscar os repos agora (" + err.message + "). Adicione os projetos manualmente.";
+    status.className = "status err";
+  }
+}
+
+/* ============================== Copiar / Baixar ============================== */
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function copyMarkdown() {
+  const md = $("mdOut").value;
+  try {
+    await navigator.clipboard.writeText(md);
+    $("btnCopy").textContent = "✅ Copiado!";
+  } catch (_) {
+    $("mdOut").select();
+    try { document.execCommand("copy"); $("btnCopy").textContent = "✅ Copiado!"; }
+    catch (__) { $("btnCopy").textContent = "⚠️ Selecione e copie"; }
+  }
+  setTimeout(() => { $("btnCopy").textContent = "📋 Copiar markdown"; }, 2000);
+}
+function downloadReadme() {
+  downloadBlob(new Blob([$("mdOut").value], { type: "text/markdown" }), "README.md");
+}
+
+/* ============================== Modelos ============================== */
+function getTemplates() {
+  try { return JSON.parse(localStorage.getItem(TPL_KEY) || "{}"); } catch (_) { return {}; }
+}
+function renderTemplateSelect() {
+  const sel = $("fTemplateSelect");
+  const tpls = getTemplates();
+  sel.innerHTML = '<option value="">— carregar modelo —</option>';
+  Object.keys(tpls).forEach((n) => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  });
+}
+function saveTemplate() {
+  const name = $("fTemplateName").value.trim();
+  if (!name) { alert("Dê um nome para o modelo!"); return; }
+  const tpls = getTemplates();
+  tpls[name] = state;
+  localStorage.setItem(TPL_KEY, JSON.stringify(tpls));
+  $("fTemplateName").value = "";
+  renderTemplateSelect();
+  $("fTemplateSelect").value = name;
+}
+function loadTemplate(name) {
+  const tpls = getTemplates();
+  if (!tpls[name]) return;
+  state = tpls[name];
+  fillForm(); renderTechList(); renderProjects(); refresh();
+}
+function delTemplate() {
+  const name = $("fTemplateSelect").value;
+  if (!name) return;
+  const tpls = getTemplates();
+  delete tpls[name];
+  localStorage.setItem(TPL_KEY, JSON.stringify(tpls));
+  renderTemplateSelect();
+}
+
+/* ============================== Salvar / Carregar ============================== */
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) { /* sem espaço */ }
+}
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 400);
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== "object") return false;
+    state = Object.assign(state, d);
+    state.socials = Object.assign({ github: "", instagram: "", x: "", linkedin: "", tiktok: "", discord: "" }, d.socials || {});
+    state.sections = Object.assign({ about: true, socials: true, tech: true, stats: true, langs: true, projects: true, footer: true }, d.sections || {});
+    return true;
+  } catch (_) { return false; }
+}
+
+/* ============================== Eventos ============================== */
+$("btnExample").addEventListener("click", loadExample);
+$("btnCopy").addEventListener("click", copyMarkdown);
+$("btnDownload").addEventListener("click", downloadReadme);
+$("btnAddProject").addEventListener("click", () => {
+  state.projects.push({ name: "", desc: "", url: "" });
+  renderProjects(); refresh();
+});
+$("btnFetchRepos").addEventListener("click", fetchRepos);
+$("btnSaveTemplate").addEventListener("click", saveTemplate);
+$("fTemplateSelect").addEventListener("change", (e) => { if (e.target.value) loadTemplate(e.target.value); });
+$("btnDelTemplate").addEventListener("click", delTemplate);
+$("tabPreview").addEventListener("click", () => {
+  $("tabPreview").classList.add("active");
+  $("tabMd").classList.remove("active");
+  $("previewPane").classList.remove("hidden");
+  $("mdPane").classList.add("hidden");
+});
+$("tabMd").addEventListener("click", () => {
+  $("tabMd").classList.add("active");
+  $("tabPreview").classList.remove("active");
+  $("mdPane").classList.remove("hidden");
+  $("previewPane").classList.add("hidden");
+});
+
+/* ============================== Init ============================== */
+bindForm();
+if (!loadSaved()) loadExample();
+fillForm();
+renderTechList();
+renderProjects();
+renderTemplateSelect();
+refresh();
+</script>
+</body>
+</html>
