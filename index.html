@@ -6,84 +6,118 @@
 <title>RmdForge — Construtor de READMEs</title>
 <style>
   :root{
-    --bg:#14101d; --panel:#1e1830; --panel2:#261f3d; --line:#3a2f5e;
-    --text:#f2eefc; --muted:#a99fd0; --accent:#ff5c8a; --accent2:#7c5cff;
-    --green:#3ddc97; --danger:#ff5470;
+    --bg:#f3ecdd; --panel:#fffdf6; --panel2:#f8f2e2; --line:#d8cbb0;
+    --ink:#22303c; --text:#22303c; --muted:#55636d;
+    --accent:#c2401f; --accent2:#0e6e63; --amber:#e9a13b;
+    --green:#0e6e63; --danger:#b3261e;
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
   body{
     background:var(--bg); color:var(--text);
+    background-image:radial-gradient(#d9cba6 1px, transparent 1.4px);
+    background-size:22px 22px;
     font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
     min-height:100vh; padding:14px;
   }
+  :focus-visible{
+    outline:3px solid var(--accent2); outline-offset:2px; border-radius:4px;
+  }
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+  .skip{
+    position:absolute; left:14px; top:-60px; z-index:10;
+    background:var(--ink); color:#fffdf6; padding:10px 16px; border-radius:8px;
+    font-weight:700; text-decoration:none; transition:top .15s;
+  }
+  .skip:focus-visible{top:14px;}
   header{
     display:flex; align-items:center; gap:12px; flex-wrap:wrap;
     max-width:1240px; margin:0 auto 14px;
   }
   .logo{
-    width:48px; height:48px; border-radius:10px; flex:none;
-    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    width:50px; height:50px; border-radius:6px; flex:none;
+    background:var(--ink); color:var(--amber);
     display:flex; align-items:center; justify-content:center;
-    font-weight:900; font-size:15px; letter-spacing:-.5px; color:#fff;
-    border:2px solid var(--line);
+    font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-weight:700; font-size:19px; letter-spacing:-1px;
+    border:2px solid var(--ink); transform:rotate(-3deg);
+    box-shadow:3px 3px 0 rgba(34,48,60,.25);
   }
-  header h1{font-size:26px; letter-spacing:.5px;}
-  header h1 span{color:var(--accent);}
-  header p{color:var(--muted); font-size:13px; width:100%; margin-top:-6px;}
+  header h1{
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:30px; letter-spacing:.2px; color:var(--ink);
+  }
+  header h1 span{color:var(--accent); font-style:italic;}
+  header p{
+    color:var(--muted); font-size:13px; width:100%; margin-top:-6px;
+    font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
   .actions{display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;}
   button{
-    background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:9px; padding:8px 13px; font-size:13px; cursor:pointer;
-    font-family:inherit; transition:filter .12s, transform .05s;
+    background:var(--panel); color:var(--ink); border:1.5px solid var(--ink);
+    border-radius:8px; padding:8px 13px; font-size:13px; cursor:pointer;
+    font-family:inherit; font-weight:600;
+    box-shadow:2px 2px 0 rgba(34,48,60,.18);
+    transition:filter .12s, transform .05s, box-shadow .05s;
   }
-  button:hover{filter:brightness(1.25);}
-  button:active{transform:scale(.97);}
-  button.primary{background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; font-weight:700;}
-  button.ghost{background:transparent;}
-  button.active{background:var(--accent2); border-color:var(--accent2);}
+  button:hover{filter:brightness(.97);}
+  button:active{transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(34,48,60,.18);}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
+  button.ghost{background:transparent; box-shadow:none;}
+  button.active, button[aria-selected="true"]{background:var(--accent2); border-color:var(--accent2); color:#fff;}
   button:disabled{opacity:.4; cursor:default;}
-  button.danger{border-color:var(--danger); color:#ffb3c0;}
+  button.danger{border-color:var(--danger); color:var(--danger);}
   main{
     max-width:1240px; margin:0 auto;
     display:grid; grid-template-columns:360px 1fr; gap:14px; align-items:start;
   }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;}
-  .card h2{font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px;}
-  .card h3{font-size:13px; margin:14px 0 8px; color:var(--text);}
+  .card{
+    background:var(--panel); border:1.5px solid var(--ink); border-radius:12px;
+    padding:14px; box-shadow:4px 4px 0 rgba(34,48,60,.14);
+  }
+  .card > h2{
+    font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent);
+    border-bottom:2px solid var(--amber); padding-bottom:6px; margin-bottom:10px;
+  }
+  .card h3{font-size:13px; margin:14px 0 8px; color:var(--ink);}
   .card h3:first-of-type{margin-top:0;}
   .field{margin-bottom:10px;}
-  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px;}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600;}
   input[type="text"], input[type="url"], textarea, select{
-    width:100%; background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px;
+    width:100%; background:#fff; color:var(--text);
+    border:1.5px solid var(--line); border-radius:8px;
     padding:8px 10px; font-family:inherit; font-size:13px;
   }
   textarea{resize:vertical; min-height:64px;}
   input[type="color"]{
-    width:44px; height:36px; border:1px solid var(--line); border-radius:8px;
-    background:var(--panel2); padding:2px; cursor:pointer;
+    width:44px; height:36px; border:1.5px solid var(--line); border-radius:8px;
+    background:#fff; padding:2px; cursor:pointer;
   }
   .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   .check{display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; padding:3px 0;}
   .check input{accent-color:var(--accent); width:16px; height:16px;}
   .techs{display:grid; grid-template-columns:1fr 1fr; gap:2px 10px;}
   .techs .check{font-size:12px;}
-  .dot{display:inline-block; width:10px; height:10px; border-radius:3px; flex:none;}
+  .dot{display:inline-block; width:10px; height:10px; border-radius:3px; flex:none; border:1px solid rgba(34,48,60,.25);}
   .proj{
-    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    background:var(--panel2); border:1.5px dashed var(--line); border-radius:10px;
     padding:10px; margin-bottom:8px;
   }
   .proj .row{margin-top:6px;}
   .proj input{margin-bottom:6px;}
   .hint{font-size:12px; color:var(--muted); line-height:1.6; margin-top:8px;}
-  .status{font-size:12px; color:var(--muted);}
-  .status.ok{color:var(--green);}
-  .status.err{color:var(--danger);}
+  .status{font-size:12px; color:var(--muted); margin-top:6px;}
+  .status.ok{color:var(--green); font-weight:600;}
+  .status.err{color:var(--danger); font-weight:600;}
   /* Painel direito */
   .tabs{display:flex; gap:8px; margin-bottom:12px;}
   .tabs button{flex:1; padding:10px;}
   .preview{
-    background:#fff; color:#1f2328; border-radius:10px; padding:22px 26px;
+    background:#fff; color:#1f2328; border:1.5px solid var(--line); border-radius:10px;
+    padding:22px 26px;
     min-height:420px; font-size:14px; line-height:1.6; overflow-wrap:anywhere;
   }
   .preview:empty::before{content:"Sua prévia aparece aqui…"; color:#8b949e;}
@@ -107,31 +141,40 @@
   .preview .proj-card a{color:#0969da; font-weight:600; text-decoration:none;}
   .preview .proj-card p{color:#656d76; font-size:13px; margin-top:2px;}
   #mdOut{
-    width:100%; min-height:420px; background:#0d1117; color:#e6edf3;
-    border:1px solid var(--line); border-radius:10px; padding:14px;
+    width:100%; min-height:420px; background:#1c262e; color:#f3ecdd;
+    border:1.5px solid var(--ink); border-radius:10px; padding:14px;
     font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
     font-size:12.5px; line-height:1.6; resize:vertical; white-space:pre;
   }
   .hidden{display:none !important;}
   .repo-picker{
     max-height:220px; overflow:auto; margin-top:8px;
-    border:1px solid var(--line); border-radius:8px;
+    border:1.5px solid var(--line); border-radius:8px; background:#fff;
   }
   .repo-picker .check{display:block; padding:8px 10px; border-bottom:1px solid var(--line);}
   .repo-picker .check:last-child{border-bottom:none;}
   .repo-picker .check:hover{background:var(--panel2);}
   .repo-picker small{display:block; color:var(--muted); font-size:11px;}
-  footer{max-width:1240px; margin:16px auto 0; text-align:center; color:var(--muted); font-size:12px;}
+  footer{
+    max-width:1240px; margin:16px auto 0; text-align:center; color:var(--muted);
+    font-size:12px; font-family:ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
   footer b{color:var(--accent);}
   @media (max-width:900px){
     main{grid-template-columns:1fr;}
-    header h1{font-size:22px;}
+    header h1{font-size:24px;}
+    .preview{padding:16px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+    .logo{transform:none;}
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#formCard">Pular para o formulário</a>
 <header>
-  <div class="logo">MD</div>
+  <div class="logo" aria-hidden="true">#_</div>
   <h1>Rmd<span>Forge</span></h1>
   <div class="actions">
     <button id="btnExample" class="ghost" title="Preencher com os dados da Allyson">✨ Exemplo: Allyson</button>
@@ -143,7 +186,7 @@
 
 <main>
   <!-- Formulário -->
-  <section class="card" id="formCard">
+  <section class="card" id="formCard" tabindex="-1" aria-label="Formulário do README">
     <h2>📝 Seu README</h2>
 
     <h3>👋 Perfil</h3>
@@ -199,8 +242,8 @@
       <button id="btnAddProject">+ Adicionar projeto</button>
       <button id="btnFetchRepos" class="ghost" title="Buscar repositórios públicos do usuário do GitHub">🔍 Buscar meus repos</button>
     </div>
-    <div id="repoPicker" class="repo-picker hidden"></div>
-    <p class="status" id="fetchStatus"></p>
+    <div id="repoPicker" class="repo-picker hidden" role="group" aria-label="Repositórios encontrados no GitHub"></div>
+    <p class="status" id="fetchStatus" role="status" aria-live="polite"></p>
 
     <h3>🎨 Aparência</h3>
     <div class="field">
@@ -215,17 +258,17 @@
     </div>
     <div class="row">
       <label for="fAccent">Cor de destaque</label>
-      <input type="color" id="fAccent" value="#ff5c8a">
+      <input type="color" id="fAccent" value="#c2401f">
       <label class="check"><input type="checkbox" id="sFooter" checked> Rodapé “Feito com ♥ no RmdForge”</label>
     </div>
 
     <h3>💾 Modelo</h3>
     <div class="row">
-      <input type="text" id="fTemplateName" placeholder="Nome do modelo" style="flex:1; min-width:120px;">
+      <input type="text" id="fTemplateName" placeholder="Nome do modelo" aria-label="Nome do novo modelo" style="flex:1; min-width:120px;">
       <button id="btnSaveTemplate">Salvar modelo</button>
     </div>
     <div class="row" style="margin-top:8px;">
-      <select id="fTemplateSelect" style="flex:1; min-width:120px;"><option value="">— carregar modelo —</option></select>
+      <select id="fTemplateSelect" aria-label="Carregar modelo salvo" style="flex:1; min-width:120px;"><option value="">— carregar modelo —</option></select>
       <button id="btnDelTemplate" class="danger">Apagar</button>
     </div>
     <p class="hint">O desenho atual é salvo automaticamente neste navegador.</p>
@@ -233,18 +276,19 @@
 
   <!-- Prévia / Markdown -->
   <section class="card">
-    <div class="tabs">
-      <button id="tabPreview" class="active">👀 Prévia</button>
-      <button id="tabMd">📄 Markdown</button>
+    <div class="tabs" role="tablist" aria-label="Prévia ou markdown gerado">
+      <button id="tabPreview" class="active" role="tab" aria-selected="true" aria-controls="previewPane">👀 Prévia</button>
+      <button id="tabMd" role="tab" aria-selected="false" aria-controls="mdPane" tabindex="-1">📄 Markdown</button>
     </div>
-    <div id="previewPane" class="preview"></div>
-    <div id="mdPane" class="hidden">
-      <textarea id="mdOut" readonly spellcheck="false"></textarea>
+    <div id="previewPane" class="preview" role="tabpanel" aria-labelledby="tabPreview" tabindex="0"></div>
+    <div id="mdPane" class="hidden" role="tabpanel" aria-labelledby="tabMd">
+      <textarea id="mdOut" readonly spellcheck="false" aria-label="Markdown gerado do README"></textarea>
       <p class="hint">Esse é o markdown gerado — copie ou baixe o arquivo README.md no topo da página.</p>
     </div>
   </section>
 </main>
 
+<p id="liveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
 <footer>Feito com <b>♥</b> no RmdForge — seus dados ficam salvos automaticamente neste navegador.</footer>
 <script>
 "use strict";
@@ -282,6 +326,11 @@ const SOCIALS = [
 const SAVE_KEY = "rmdforge_v1";
 const TPL_KEY = "rmdforge_templates";
 const $ = (id) => document.getElementById(id);
+function announce(msg) {
+  const el = $("liveStatus");
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
 
 /* ============================== Estado ============================== */
 let state = {
@@ -289,7 +338,7 @@ let state = {
   socials: { github: "", instagram: "", x: "", linkedin: "", tiktok: "", discord: "" },
   techs: [],
   sections: { about: true, socials: true, tech: true, stats: true, langs: true, projects: true, footer: true },
-  statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#ff5c8a",
+  statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#c2401f",
   projects: [],
 };
 let saveTimer = null;
@@ -450,17 +499,19 @@ function renderProjects() {
   state.projects.forEach((p, i) => {
     const d = document.createElement("div");
     d.className = "proj";
+    const n = i + 1;
     d.innerHTML =
-      '<input type="text" placeholder="Nome do projeto" value="' + esc(p.name || "") + '" data-k="name">' +
-      '<input type="text" placeholder="Descrição curta" value="' + esc(p.desc || "") + '" data-k="desc">' +
-      '<input type="url" placeholder="URL (https://github.com/…)" value="' + esc(p.url || "") + '" data-k="url">' +
-      '<div class="row"><button class="danger">🗑️ Remover</button></div>';
+      '<input type="text" placeholder="Nome do projeto" aria-label="Nome do projeto ' + n + '" value="' + esc(p.name || "") + '" data-k="name">' +
+      '<input type="text" placeholder="Descrição curta" aria-label="Descrição do projeto ' + n + '" value="' + esc(p.desc || "") + '" data-k="desc">' +
+      '<input type="url" placeholder="URL (https://github.com/…)" aria-label="URL do projeto ' + n + '" value="' + esc(p.url || "") + '" data-k="url">' +
+      '<div class="row"><button class="danger" aria-label="Remover projeto ' + n + (p.name ? ": " + esc(p.name) : "") + '">🗑️ Remover</button></div>';
     d.querySelectorAll("input").forEach((inp) => {
       inp.addEventListener("input", () => { state.projects[i][inp.dataset.k] = inp.value; refresh(false); });
     });
     d.querySelector("button").addEventListener("click", () => {
       state.projects.splice(i, 1);
       renderProjects(); refresh();
+      announce("Projeto removido.");
     });
     el.appendChild(d);
   });
@@ -518,7 +569,7 @@ function loadExample() {
     socials: { github: "allyxzs", instagram: "allyssntos", x: "Llyzzzzzz", linkedin: "allyson-santos-a460b3373", tiktok: "allydvp", discord: "allyxzs" },
     techs: ["JavaScript", "TypeScript", "Python", "HTML5", "CSS3", "React", "Node.js", "Go", "Haskell", "Git", "GitHub", "VS Code", "Linux"],
     sections: { about: true, socials: true, tech: true, stats: true, langs: true, projects: true, footer: true },
-    statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#ff5c8a",
+    statsTheme: "radical", badgeStyle: "for-the-badge", accent: "#c2401f",
     projects: [
       { name: "Lia Adventure: Elarien Chronicles", desc: "Jogo de aventura em pixel art com a Lia, a coruja e os aliados Yume e Tatsuya.", url: "https://github.com/allyxzs/lia-adventure" },
       { name: "Mazora Run", desc: "Labirinto com 30 fases e 7 biomas — a protagonista Anny em busca dos cristais.", url: "https://github.com/allyxzs/mazora-run" },
@@ -528,6 +579,7 @@ function loadExample() {
   };
   fillForm();
   renderTechList(); renderProjects(); refresh();
+  announce("Exemplo da Allyson carregado no formulário.");
 }
 
 /* ============================== Repositórios do GitHub ============================== */
@@ -583,15 +635,23 @@ async function copyMarkdown() {
   try {
     await navigator.clipboard.writeText(md);
     $("btnCopy").textContent = "✅ Copiado!";
+    announce("Markdown copiado para a área de transferência.");
   } catch (_) {
     $("mdOut").select();
-    try { document.execCommand("copy"); $("btnCopy").textContent = "✅ Copiado!"; }
-    catch (__) { $("btnCopy").textContent = "⚠️ Selecione e copie"; }
+    try {
+      document.execCommand("copy");
+      $("btnCopy").textContent = "✅ Copiado!";
+      announce("Markdown copiado para a área de transferência.");
+    } catch (__) {
+      $("btnCopy").textContent = "⚠️ Selecione e copie";
+      announce("Não consegui copiar automaticamente. Selecione o markdown na aba Markdown e copie manualmente.");
+    }
   }
   setTimeout(() => { $("btnCopy").textContent = "📋 Copiar markdown"; }, 2000);
 }
 function downloadReadme() {
   downloadBlob(new Blob([$("mdOut").value], { type: "text/markdown" }), "README.md");
+  announce("Download do arquivo README.md iniciado.");
 }
 
 /* ============================== Modelos ============================== */
@@ -610,19 +670,25 @@ function renderTemplateSelect() {
 }
 function saveTemplate() {
   const name = $("fTemplateName").value.trim();
-  if (!name) { alert("Dê um nome para o modelo!"); return; }
+  if (!name) {
+    announce("Dê um nome para o modelo antes de salvar.");
+    $("fTemplateName").focus();
+    return;
+  }
   const tpls = getTemplates();
   tpls[name] = state;
   localStorage.setItem(TPL_KEY, JSON.stringify(tpls));
   $("fTemplateName").value = "";
   renderTemplateSelect();
   $("fTemplateSelect").value = name;
+  announce('Modelo "' + name + '" salvo neste navegador.');
 }
 function loadTemplate(name) {
   const tpls = getTemplates();
   if (!tpls[name]) return;
   state = tpls[name];
   fillForm(); renderTechList(); renderProjects(); refresh();
+  announce('Modelo "' + name + '" carregado.');
 }
 function delTemplate() {
   const name = $("fTemplateSelect").value;
@@ -631,6 +697,7 @@ function delTemplate() {
   delete tpls[name];
   localStorage.setItem(TPL_KEY, JSON.stringify(tpls));
   renderTemplateSelect();
+  announce('Modelo "' + name + '" apagado.');
 }
 
 /* ============================== Salvar / Carregar ============================== */
@@ -661,22 +728,34 @@ $("btnDownload").addEventListener("click", downloadReadme);
 $("btnAddProject").addEventListener("click", () => {
   state.projects.push({ name: "", desc: "", url: "" });
   renderProjects(); refresh();
+  const inputs = document.querySelectorAll(".proj:last-child input[data-k='name']");
+  if (inputs.length) inputs[0].focus();
 });
 $("btnFetchRepos").addEventListener("click", fetchRepos);
 $("btnSaveTemplate").addEventListener("click", saveTemplate);
 $("fTemplateSelect").addEventListener("change", (e) => { if (e.target.value) loadTemplate(e.target.value); });
 $("btnDelTemplate").addEventListener("click", delTemplate);
-$("tabPreview").addEventListener("click", () => {
-  $("tabPreview").classList.add("active");
-  $("tabMd").classList.remove("active");
-  $("previewPane").classList.remove("hidden");
-  $("mdPane").classList.add("hidden");
-});
-$("tabMd").addEventListener("click", () => {
-  $("tabMd").classList.add("active");
-  $("tabPreview").classList.remove("active");
-  $("mdPane").classList.remove("hidden");
-  $("previewPane").classList.add("hidden");
+function selectTab(which, focusTab) {
+  const preview = which === "preview";
+  $("tabPreview").classList.toggle("active", preview);
+  $("tabMd").classList.toggle("active", !preview);
+  $("tabPreview").setAttribute("aria-selected", String(preview));
+  $("tabMd").setAttribute("aria-selected", String(!preview));
+  $("tabPreview").tabIndex = preview ? 0 : -1;
+  $("tabMd").tabIndex = preview ? -1 : 0;
+  $("previewPane").classList.toggle("hidden", !preview);
+  $("mdPane").classList.toggle("hidden", preview);
+  if (focusTab) $(preview ? "tabPreview" : "tabMd").focus();
+}
+$("tabPreview").addEventListener("click", () => selectTab("preview", false));
+$("tabMd").addEventListener("click", () => selectTab("md", false));
+document.querySelector('[role="tablist"]').addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  const onPreview = $("tabPreview").getAttribute("aria-selected") === "true";
+  if (e.key === "Home") selectTab("preview", true);
+  else if (e.key === "End") selectTab("md", true);
+  else selectTab(onPreview ? "md" : "preview", true);
 });
 
 /* ============================== Init ============================== */
