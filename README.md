@@ -1,8 +1,8 @@
 # 🔨 RmdForge
 
 <p align="center">
-  <img src="https://img.shields.io/badge/RmdForge-1.0.0-ff5c8a?style=for-the-badge" alt="RmdForge 1.0.0">
-  <img src="https://img.shields.io/badge/HTML_CSS_JS-ff5c8a?style=for-the-badge" alt="HTML CSS JS">
+  <img src="https://img.shields.io/badge/RmdForge-1.1.0-c2401f?style=for-the-badge" alt="RmdForge 1.0.0">
+  <img src="https://img.shields.io/badge/HTML_CSS_JS-c2401f?style=for-the-badge" alt="HTML CSS JS">
   <img src="https://img.shields.io/badge/Zero_dependencias-brightgreen?style=for-the-badge" alt="Zero dependencias">
   <img src="https://img.shields.io/badge/pt--BR-blue?style=for-the-badge" alt="pt-BR">
 </p>
@@ -29,7 +29,9 @@ pronto ou baixe o arquivo `README.md`.
 - **Markdown pronto**: aba com o código gerado, botão **Copiar markdown** e **Baixar README.md**
 - **Modelos**: salve configurações com nome e carregue depois
 - **Exemplo da Allyson**: um clique preenche tudo com os dados reais do perfil dela
-- Salvamento automático no navegador, funciona com mouse e toque
+- Salvamento automático no navegador, funciona com mouse, toque **e teclado**
+- **Acessível**: foco visível, link "pular para o formulário", abas Prévia/Markdown com padrão ARIA e setas, anúncios `aria-live` ao copiar/baixar/salvar modelo e rótulos em todos os campos
+- **Identidade própria**: visual editorial "papel e tinta" com emblema `#_` em código
 
 ## 🖥️ O editor
 
@@ -91,6 +93,8 @@ Testado de ponta a ponta num navegador headless, sem erros de JavaScript:
 - Baixar `README.md` gera exatamente o markdown exibido (3.522 caracteres no teste)
 - Modelo salvo, página recarregada e modelo carregado de volta com os dados intactos
 - Busca de repos sem internet mostra aviso claro e não quebra nada
+- Acessibilidade medida: todo controle tem nome acessível, abas ARIA respondem às setas, copiar anuncia no `aria-live` e o foco por teclado tem contorno de 3px (skip link primeiro)
+- Mobile 390px sem overflow horizontal
 
 ## ⚠️ Limites honestos
 
@@ -106,6 +110,7 @@ Testado de ponta a ponta num navegador headless, sem erros de JavaScript:
 ```text
 rmdforge/
 ├── index.html   # app completo: HTML + CSS + JS, zero dependências
+├── CHANGELOG.md # histórico de versões
 └── assets/
     ├── demo.gif          # formulário, prévia e markdown
     ├── print-editor.png  # o editor com a prévia da Allyson
